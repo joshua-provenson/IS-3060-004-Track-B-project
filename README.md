@@ -37,4 +37,4 @@ Each folder has its own README that describes the artifacts and what they show.
 ## Notes
 - Labs 6, 7, 8, and 10 used practice cases from other companies. We treat them as evidence of method, not of WOC data. WOC findings come from the Milestone 1 dataset.
 - The Track B guide lists a sixth milestone (Lab 11) that was never assigned, so it is not included.
-- Dashboard limits: customer satisfaction is flat (about 3.0), 30% of tickets have no score, and there is no staffing data.
+

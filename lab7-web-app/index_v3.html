@@ -1,0 +1,1065 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A responsive marketing campaign request, status tracking, and approval workflow prototype for employees, project managers, and supervisors.">
+  <title>Campaign Desk | Marketing Request &amp; Approval Workflow</title>
+
+  <!-- Bootstrap provides the responsive grid, navigation, buttons, and form styling. -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --ink: #172b3a;
+      --muted: #60717d;
+      --brand: #176b62;
+      --brand-dark: #10534c;
+      --mint: #e9f5f1;
+      --sun: #f5c76a;
+      --line: #e4ebe9;
+      --paper: #fbfcfb;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .navbar { background: rgba(255,255,255,.96); backdrop-filter: blur(10px); }
+    .brand-mark {
+      display: inline-grid; place-items: center; width: 2.2rem; height: 2.2rem;
+      margin-right: .55rem; border-radius: .7rem; background: var(--brand); color: #fff;
+      font-weight: 800; letter-spacing: -.04em;
+    }
+    .navbar-brand { color: var(--ink); font-weight: 750; letter-spacing: -.03em; }
+    .nav-link { color: #52636d; font-weight: 600; }
+    .nav-link:hover, .nav-link:focus { color: var(--brand); }
+    .btn-brand { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .btn-brand:hover, .btn-brand:focus { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
+    .btn-outline-brand { color: var(--brand); border-color: #9bbdb5; }
+    .btn-outline-brand:hover { color: #fff; background: var(--brand); border-color: var(--brand); }
+
+    /* Hero section: the two-column layout collapses naturally on smaller screens. */
+    .hero {
+      position: relative; overflow: hidden; padding: 6.8rem 0 5.5rem;
+      background: linear-gradient(120deg, #edf6f2 0%, #f7f8f3 58%, #fff6e3 100%);
+    }
+    .hero::before, .hero::after {
+      position: absolute; content: ""; border-radius: 50%; pointer-events: none;
+    }
+    .hero::before { width: 24rem; height: 24rem; right: -8rem; top: -10rem; background: rgba(23,107,98,.08); }
+    .hero::after { width: 13rem; height: 13rem; right: 18%; bottom: -10rem; background: rgba(245,199,106,.18); }
+    .hero .container { position: relative; z-index: 1; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: .5rem; padding: .4rem .75rem;
+      border: 1px solid #c9dfd7; border-radius: 99px; color: var(--brand-dark);
+      background: rgba(255,255,255,.65); font-size: .78rem; font-weight: 800;
+      letter-spacing: .09em; text-transform: uppercase;
+    }
+    .eyebrow-dot { width: .45rem; height: .45rem; border-radius: 50%; background: var(--brand); }
+    .hero h1 { max-width: 47rem; margin: 1.25rem 0; font-size: clamp(2.6rem, 5vw, 4.6rem); line-height: 1.04; letter-spacing: -.065em; font-weight: 800; }
+    .hero-copy { max-width: 38rem; color: #52656e; font-size: 1.12rem; line-height: 1.75; }
+    .hero-panel {
+      max-width: 28rem; margin-left: auto; padding: 1.5rem; border: 1px solid rgba(255,255,255,.9);
+      border-radius: 1.25rem; background: rgba(255,255,255,.82); box-shadow: 0 1.2rem 3rem rgba(31,65,59,.1);
+    }
+    .panel-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+    .status-pill { padding: .35rem .65rem; border-radius: 99px; background: #e4f3e9; color: #236b43; font-size: .75rem; font-weight: 750; }
+    .mini-step { display: flex; gap: .85rem; align-items: flex-start; padding: .85rem 0; }
+    .mini-step + .mini-step { border-top: 1px solid #edf1ef; }
+    .step-number { flex: 0 0 2rem; display: grid; place-items: center; height: 2rem; border-radius: .65rem; background: var(--mint); color: var(--brand); font-size: .85rem; font-weight: 800; }
+    .mini-step p { margin: .15rem 0 0; color: var(--muted); font-size: .86rem; }
+
+    /* Shared section styles keep the page visually consistent. */
+    section { scroll-margin-top: 5rem; }
+    .section-pad { padding: 5rem 0; }
+    .section-kicker { color: var(--brand); font-size: .77rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .section-title { margin: .55rem 0 1rem; font-size: clamp(2rem, 3.3vw, 2.8rem); font-weight: 800; letter-spacing: -.05em; }
+    .section-lead { max-width: 43rem; color: var(--muted); font-size: 1.05rem; line-height: 1.75; }
+    .info-card, .process-card, .update-card {
+      height: 100%; padding: 1.5rem; border: 1px solid var(--line); border-radius: 1rem;
+      background: #fff; box-shadow: 0 .5rem 1.6rem rgba(25,54,49,.035);
+    }
+    .icon-tile { display: grid; place-items: center; width: 2.8rem; height: 2.8rem; margin-bottom: 1rem; border-radius: .85rem; background: var(--mint); font-size: 1.25rem; }
+    .info-card h3, .process-card h3, .update-card h3 { font-size: 1.08rem; font-weight: 750; }
+    .info-card p, .process-card p, .update-card p { margin-bottom: 0; color: var(--muted); line-height: 1.65; font-size: .94rem; }
+    .process-number { color: #9bbdb5; font-size: .8rem; font-weight: 850; letter-spacing: .12em; }
+    .process-card h3 { margin: .5rem 0; }
+    .updates { background: #f1f6f3; }
+    .update-label { display: inline-block; margin-bottom: .8rem; color: var(--brand); font-size: .72rem; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
+    .status-list { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+    .status-chip { padding: .35rem .6rem; border-radius: .45rem; background: #f0f4f2; color: #4e625c; font-size: .77rem; font-weight: 700; }
+
+    /* Request form is a front-end demonstration; it does not transmit or store data. */
+    .request-wrap { border-radius: 1.25rem; background: #173b3a; color: #fff; overflow: hidden; }
+    .request-intro { height: 100%; padding: 2.3rem; background: linear-gradient(145deg, #173b3a, #205e55); }
+    .request-intro p { color: #c7ddd6; line-height: 1.75; }
+    .request-form { padding: 2.3rem; background: #fff; color: var(--ink); }
+    .form-label { font-size: .86rem; font-weight: 700; }
+    .form-control, .form-select { min-height: 2.85rem; border-color: #dce5e1; border-radius: .65rem; }
+    .form-control:focus, .form-select:focus { border-color: #78a99d; box-shadow: 0 0 0 .2rem rgba(23,107,98,.12); }
+    textarea.form-control { min-height: 7rem; }
+    .form-note { color: var(--muted); font-size: .8rem; }
+    .footer { padding: 2.2rem 0; border-top: 1px solid var(--line); background: #fff; }
+    .footer a { color: var(--brand); text-decoration: none; font-weight: 650; }
+    .footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 767.98px) {
+      .hero { padding: 5.5rem 0 4rem; }
+      .hero-panel { margin: 2.5rem 0 0; }
+      .section-pad { padding: 3.8rem 0; }
+      .request-intro, .request-form { padding: 1.6rem; }
+    }
+
+
+    /* Draft 2 improvement styles: clear workflow stages, tracker cards, and status labels. */
+    .improvement-card { height: 100%; padding: 1.55rem; border: 1px solid var(--line); border-radius: 1rem; background: #fff; }
+    .improvement-number { display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; margin-bottom: 1rem; border-radius: .75rem; background: var(--mint); color: var(--brand); font-weight: 850; }
+    .improvement-card h3 { font-size: 1.08rem; font-weight: 800; }
+    .improvement-card p { color: var(--muted); line-height: 1.7; margin-bottom: 0; }
+    .workflow-band { padding: 1.5rem; border: 1px solid var(--line); border-radius: 1rem; background: #fff; }
+    .workflow-stage { position: relative; height: 100%; padding: 1rem .8rem; border-radius: .85rem; background: #f5f8f6; text-align: center; }
+    .workflow-stage .stage-circle { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; margin: 0 auto .65rem; border-radius: 50%; background: #dcebe5; color: var(--brand-dark); font-weight: 850; }
+    .workflow-stage strong { display: block; font-size: .9rem; }
+    .workflow-stage small { display: block; margin-top: .25rem; color: var(--muted); line-height: 1.4; }
+    .tracker-section { background: #f8faf8; }
+    .tracker-toolbar { padding: 1rem; border: 1px solid var(--line); border-radius: 1rem; background: #fff; }
+    .metric-card { height: 100%; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: .85rem; background: #fff; }
+    .metric-card strong { display: block; font-size: 1.65rem; line-height: 1.15; letter-spacing: -.04em; }
+    .metric-card span { color: var(--muted); font-size: .78rem; font-weight: 700; }
+    .request-record { padding: 1.35rem; border: 1px solid var(--line); border-radius: 1rem; background: #fff; box-shadow: 0 .5rem 1.6rem rgba(25,54,49,.035); }
+    .request-record + .request-record { margin-top: 1rem; }
+    .record-id { color: var(--muted); font-size: .76rem; font-weight: 800; letter-spacing: .08em; }
+    .record-status { display: inline-flex; align-items: center; padding: .35rem .65rem; border-radius: 99px; background: #edf1ef; color: #52635d; font-size: .75rem; font-weight: 800; }
+    .record-status.status-approved, .record-status.status-scheduled { background: #e4f3e9; color: #236b43; }
+    .record-status.status-pending-approval, .record-status.status-in-review { background: #e7f0fb; color: #245d91; }
+    .record-status.status-needs-details, .record-status.status-changes-requested { background: #fff3dc; color: #8a5a0a; }
+    .record-status.status-declined { background: #fce9e8; color: #9b3430; }
+    .progress-track { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .4rem; margin: 1.25rem 0; }
+    .progress-step { min-width: 0; text-align: center; }
+    .progress-step .progress-dot { display: block; width: .7rem; height: .7rem; margin: 0 auto .45rem; border-radius: 50%; background: #dce4e0; border: 2px solid #dce4e0; }
+    .progress-step.is-complete .progress-dot, .progress-step.is-current .progress-dot { background: var(--brand); border-color: var(--brand); }
+    .progress-step.is-current .progress-dot { box-shadow: 0 0 0 4px #dceee8; }
+    .progress-step span:last-child { display: block; color: #718079; font-size: .68rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+    .progress-step.is-complete span:last-child, .progress-step.is-current span:last-child { color: var(--brand-dark); }
+    .record-meta { color: var(--muted); font-size: .84rem; }
+    .record-actions { padding-top: 1rem; margin-top: 1rem; border-top: 1px solid #edf1ef; }
+    .record-actions .form-control { min-height: 2.55rem; }
+    .history-list { padding-left: 1.15rem; margin: .75rem 0 0; color: var(--muted); font-size: .82rem; }
+    .history-list li { padding: .2rem 0; }
+    .history-list strong { color: var(--ink); }
+    .empty-state { padding: 2rem 1.25rem; border: 1px dashed #b8cbc3; border-radius: 1rem; background: #fff; text-align: center; }
+    .empty-state p { color: var(--muted); margin-bottom: 0; }
+    .demo-notice { padding: .85rem 1rem; border-radius: .75rem; background: #fff7e6; color: #76551c; font-size: .84rem; }
+    .action-note { font-size: .8rem; color: var(--muted); }
+    /* NEW IN DRAFT 3 — Filterable dashboard table and clear status labels. */
+    .dashboard-panel { padding: 1.25rem; border: 1px solid var(--line); border-radius: 1rem; background: #fff; box-shadow: 0 .5rem 1.6rem rgba(25,54,49,.035); }
+    .dashboard-panel .table { min-width: 720px; }
+    .dashboard-panel thead th { padding: .9rem .85rem; border-bottom-color: #dce6e1; color: #53665f; font-size: .75rem; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
+    .dashboard-panel tbody td { padding: .95rem .85rem; border-color: #edf1ef; vertical-align: middle; }
+    .dashboard-campaign-name { color: var(--ink); font-weight: 750; }
+    .dashboard-id { display: block; margin-top: .2rem; color: var(--muted); font-size: .72rem; }
+    .dashboard-status { display: inline-flex; align-items: center; padding: .38rem .68rem; border-radius: 99px; font-size: .75rem; font-weight: 800; white-space: nowrap; }
+    .dashboard-status.pending { background: #fff3dc; color: #8a5a0a; }
+    .dashboard-status.approved { background: #e7f0fb; color: #245d91; }
+    .dashboard-status.in-progress { background: #e9f5f1; color: #176b62; }
+    .dashboard-status.completed { background: #e4f3e9; color: #236b43; }
+    .dashboard-empty { padding: 1.5rem; color: var(--muted); text-align: center; }
+    .form-required-note { color: var(--muted); font-size: .8rem; }
+    @media (max-width: 575.98px) {
+      .progress-step span:last-child { font-size: .61rem; }
+      .request-record { padding: 1rem; }
+      .tracker-toolbar { padding: .85rem; }
+    }
+
+  </style>
+</head>
+<body>
+  <!-- Main navigation -->
+  <nav class="navbar navbar-expand-lg sticky-top border-bottom" aria-label="Main navigation">
+    <div class="container py-2">
+      <a class="navbar-brand d-flex align-items-center" href="#home">
+        <span class="brand-mark" aria-hidden="true">C</span>Campaign Desk
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+              aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+          <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="#tracker">Track status</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+          <li class="nav-item ms-lg-2"><a class="btn btn-brand rounded-pill px-4" href="#request">Start a request <span aria-hidden="true">&rarr;</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Hero: introduces the marketing campaign request and approval process. -->
+    <header class="hero" id="home">
+      <div class="container">
+        <div class="row align-items-center g-5">
+          <div class="col-lg-7">
+            <span class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> Marketing operations</span>
+            <h1>Good campaigns start with a <span style="color:var(--brand)">clear process.</span></h1>
+            <p class="hero-copy">Campaign Desk gives marketing employees, project managers, and supervisors one shared starting point to submit, review, and approve campaign requests—without losing important details in email threads and spreadsheets.</p>
+            <div class="d-flex flex-wrap gap-3 mt-4">
+              <a class="btn btn-brand btn-lg rounded-pill px-4" href="#request">Submit a campaign request</a>
+              <a class="btn btn-outline-brand btn-lg rounded-pill px-4" href="#process">See how it works</a>
+            </div>
+            <p class="mt-4 mb-0 small text-secondary">A simple baseline workflow for better visibility and smoother handoffs.</p>
+          </div>
+          <div class="col-lg-5">
+            <div class="hero-panel">
+              <div class="panel-top">
+                <div>
+                  <div class="small text-secondary fw-semibold">CAMPAIGN WORKFLOW</div>
+                  <div class="fw-bold mt-1">From idea to launch</div>
+                </div>
+                <span class="status-pill">Shared process</span>
+              </div>
+              <div class="pt-2">
+                <div class="mini-step">
+                  <span class="step-number">01</span>
+                  <div><strong class="d-block">Submit the brief</strong><p>Capture goals, audience, timing, channels, and budget.</p></div>
+                </div>
+                <div class="mini-step">
+                  <span class="step-number">02</span>
+                  <div><strong class="d-block">Review the request</strong><p>Confirm scope, resources, and missing details.</p></div>
+                </div>
+                <div class="mini-step">
+                  <span class="step-number">03</span>
+                  <div><strong class="d-block">Approve and schedule</strong><p>Supervisor approval moves the campaign toward delivery.</p></div>
+                </div>
+              </div>
+              <div class="small text-secondary border-top pt-3 mt-2">One request. Clear ownership. Visible next steps.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- About section: explains the people involved and the reason for the process. -->
+    <section class="section-pad" id="about">
+      <div class="container">
+        <div class="row align-items-end g-3 mb-4">
+          <div class="col-lg-7">
+            <div class="section-kicker">About the process</div>
+            <h2 class="section-title">A shared workflow for every campaign request.</h2>
+          </div>
+          <div class="col-lg-5">
+            <p class="section-lead mb-1">The process helps teams replace scattered email approvals and disconnected spreadsheets with a consistent request, review, and decision path.</p>
+          </div>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <article class="info-card">
+              <div class="icon-tile" aria-hidden="true">✍️</div>
+              <h3>Marketing employees</h3>
+              <p>Submit campaign ideas with the information reviewers need, then respond when more detail is requested.</p>
+            </article>
+          </div>
+          <div class="col-md-4">
+            <article class="info-card">
+              <div class="icon-tile" aria-hidden="true">🧭</div>
+              <h3>Project managers</h3>
+              <p>Check timelines, workload, dependencies, and campaign scope before routing requests for a decision.</p>
+            </article>
+          </div>
+          <div class="col-md-4">
+            <article class="info-card">
+              <div class="icon-tile" aria-hidden="true">✓</div>
+              <h3>Supervisors</h3>
+              <p>Review priorities and resources, ask for changes, and approve campaigns that are ready to proceed.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Process overview: illustrates the basic handoffs from intake through scheduling. -->
+    <section class="pb-5" id="process">
+      <div class="container">
+        <div class="mb-4">
+          <div class="section-kicker">How it works</div>
+          <h2 class="section-title">Four steps. Fewer surprises.</h2>
+          <p class="section-lead">Each handoff has a clear purpose so requests can move forward with the right context.</p>
+        </div>
+        <div class="row g-3">
+          <div class="col-sm-6 col-lg-3">
+            <article class="process-card">
+              <div class="process-number">STEP 01</div><h3>Request</h3>
+              <p>The requester outlines the campaign objective, target audience, channels, desired launch date, and estimated budget.</p>
+            </article>
+          </div>
+          <div class="col-sm-6 col-lg-3">
+            <article class="process-card">
+              <div class="process-number">STEP 02</div><h3>Project review</h3>
+              <p>The project manager checks completeness, feasibility, timing, team capacity, and dependencies.</p>
+            </article>
+          </div>
+          <div class="col-sm-6 col-lg-3">
+            <article class="process-card">
+              <div class="process-number">STEP 03</div><h3>Approval</h3>
+              <p>The supervisor reviews strategic fit and resources, then approves, declines, or requests revisions.</p>
+            </article>
+          </div>
+          <div class="col-sm-6 col-lg-3">
+            <article class="process-card">
+              <div class="process-number">STEP 04</div><h3>Schedule</h3>
+              <p>Once approved, the marketing team confirms ownership, key milestones, and the campaign launch plan.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+
+    <!-- NEW IN DRAFT 2: explains how structured intake and visible workflow improve process quality and efficiency. -->
+    <section class="section-pad" id="improvements">
+      <div class="container">
+        <div class="row align-items-end g-3 mb-4">
+          <div class="col-lg-7">
+            <div class="section-kicker">Process quality &amp; efficiency</div>
+            <h2 class="section-title">Less chasing. Better handoffs.</h2>
+          </div>
+          <div class="col-lg-5">
+            <p class="section-lead mb-1">Draft 2 adds two practical controls to the existing process: a consistent intake form and a shared, step-by-step request status view.</p>
+          </div>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <article class="improvement-card">
+              <span class="improvement-number">01</span>
+              <h3>Structured online campaign request</h3>
+              <p>Required fields and browser validation collect the campaign owner, contact details, objective, audience, channels, launch date, budget, and success measure up front. This improves data completeness, reduces clarification emails, and gives reviewers a consistent brief.</p>
+            </article>
+          </div>
+          <div class="col-md-6">
+            <article class="improvement-card">
+              <span class="improvement-number">02</span>
+              <h3>Filterable status dashboard and approval workflow</h3>
+              <p>A filterable campaign table shows each campaign owner, budget, deadline, and status. The detailed approval tracker below preserves role-specific next actions and activity history. Together, they clarify ownership, make delays easier to spot, and reduce manual status checks across email and spreadsheets.</p>
+            </article>
+          </div>
+        </div>
+        <div class="workflow-band mt-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="fw-bold">Approval workflow at a glance</div>
+            <span class="small text-secondary">The tracker below demonstrates each handoff.</span>
+          </div>
+          <div class="row g-2">
+            <div class="col-6 col-lg">
+              <div class="workflow-stage"><span class="stage-circle">1</span><strong>Submitted</strong><small>Requester completes the brief</small></div>
+            </div>
+            <div class="col-6 col-lg">
+              <div class="workflow-stage"><span class="stage-circle">2</span><strong>Project review</strong><small>Feasibility and completeness check</small></div>
+            </div>
+            <div class="col-6 col-lg">
+              <div class="workflow-stage"><span class="stage-circle">3</span><strong>Supervisor approval</strong><small>Decision, changes, or decline</small></div>
+            </div>
+            <div class="col-6 col-lg">
+              <div class="workflow-stage"><span class="stage-circle">4</span><strong>Scheduled</strong><small>Owner and launch plan confirmed</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- Current information: communicates baseline expectations and the status vocabulary. -->
+    <section class="section-pad updates" id="updates">
+      <div class="container">
+        <div class="row align-items-end g-3 mb-4">
+          <div class="col-lg-7">
+            <div class="section-kicker">Process updates</div>
+            <h2 class="section-title">What to know before you submit.</h2>
+          </div>
+          <div class="col-lg-5"><p class="section-lead mb-1">Use these baseline guidelines to help requests reach the right people with fewer follow-up messages.</p></div>
+        </div>
+        <div class="row g-3">
+          <div class="col-lg-4">
+            <article class="update-card">
+              <span class="update-label">Request checklist</span>
+              <h3>Bring the brief together</h3>
+              <p>Include a measurable objective, audience, proposed channels, desired launch date, budget estimate, and any supporting materials.</p>
+            </article>
+          </div>
+          <div class="col-lg-4">
+            <article class="update-card">
+              <span class="update-label">Review path</span>
+              <h3>Know who reviews next</h3>
+              <p>Requests move from the requester to a project manager for feasibility review, then to a supervisor for the approval decision.</p>
+            </article>
+          </div>
+          <div class="col-lg-4">
+            <article class="update-card">
+              <span class="update-label">Status definitions</span>
+              <h3>Use consistent status labels</h3>
+              <p>Keep progress easy to understand with a shared set of request statuses.</p>
+              <div class="status-list" aria-label="Example request statuses">
+                <span class="status-chip">Submitted</span><span class="status-chip">Needs details</span>
+                <span class="status-chip">In review</span><span class="status-chip">Approved</span><span class="status-chip">Scheduled</span>
+              </div>
+            </article>
+          </div>
+        </div>
+        <p class="small text-secondary mt-3 mb-0">These are starter guidelines for the basic version of the process. Add your organization's actual owners, service targets, and policies before using this page operationally.</p>
+      </div>
+    </section>
+
+    <!-- NEW IN DRAFT 2: structured online intake form with required fields and HTML/Bootstrap validation. -->
+    <section class="section-pad" id="request">
+      <div class="container">
+        <div class="request-wrap">
+          <div class="row g-0">
+            <div class="col-lg-4">
+              <div class="request-intro">
+                <div class="section-kicker" style="color:#9bd2c2">Start here</div>
+                <h2 class="h2 fw-bold mt-2 mb-3" style="letter-spacing:-.04em">Submit a campaign request</h2>
+                <p>Provide the campaign name, department, target audience, budget, requested launch date, and campaign objective. Required fields help the team begin review with a consistent brief.</p>
+                <div class="mt-4 pt-3 border-top" style="border-color:rgba(255,255,255,.2)!important">
+                  <div class="fw-bold mb-2">Helpful before you begin</div>
+                  <ul class="small ps-3 mb-0" style="color:#c7ddd6;line-height:1.9">
+                    <li>Campaign goal and success measure</li>
+                    <li>Audience and proposed channels</li>
+                    <li>Target launch date and budget</li>
+                  </ul>
+                </div>
+                <div class="demo-notice mt-4"><strong>Demo environment:</strong> requests are stored only in this browser. This page does not send requests to a shared marketing system.</div>
+              </div>
+            </div>
+            <div class="col-lg-8">
+              <div class="request-form">
+                <form id="campaignForm" novalidate>
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label for="requester" class="form-label">Your name *</label>
+                      <input class="form-control" id="requester" name="requester" autocomplete="name" maxlength="80" required>
+                      <div class="invalid-feedback">Enter your name.</div>
+                    </div>
+                    <div class="col-md-6">
+                      <label for="requesterEmail" class="form-label">Work email *</label>
+                      <input class="form-control" type="email" id="requesterEmail" name="requesterEmail" autocomplete="email" placeholder="name@example.com" maxlength="120" required>
+                      <div class="invalid-feedback">Enter a valid email address.</div>
+                    </div>
+                    <div class="col-md-6">
+                      <label for="team" class="form-label">Department *</label>
+                      <select class="form-select" id="team" name="team" required>
+                        <option value="" selected disabled>Select a department</option>
+                        <option>Brand Marketing</option><option>Product Marketing</option>
+                        <option>Demand Generation</option><option>Communications</option>
+                        <option>Events</option><option>Other</option>
+                      </select>
+                      <div class="invalid-feedback">Select your department.</div>
+                    </div>
+                    <div class="col-md-6">
+                      <label for="campaign" class="form-label">Campaign name *</label>
+                      <input class="form-control" id="campaign" name="campaign" placeholder="e.g. Spring Product Launch" maxlength="100" required>
+                      <div class="invalid-feedback">Add a campaign name.</div>
+                    </div>
+                    <div class="col-md-6">
+                      <label for="objective" class="form-label">Campaign objective *</label>
+                      <select class="form-select" id="objective" name="objective" required>
+                        <option value="" selected disabled>Select an objective</option>
+                        <option>Brand awareness</option><option>Lead generation</option>
+                        <option>Product or service launch</option><option>Customer engagement</option>
+                        <option>Event promotion</option><option>Other</option>
+                      </select>
+                      <div class="invalid-feedback">Choose a campaign objective.</div>
+                    </div>
+                    <div class="col-md-6">
+                      <label for="launchDate" class="form-label">Requested launch date *</label>
+                      <input class="form-control" type="date" id="launchDate" name="launchDate" required>
+                      <div class="invalid-feedback">Choose today or a future launch date.</div>
+                    </div>
+                    <div class="col-md-6">
+                      <label for="audience" class="form-label">Target audience *</label>
+                      <input class="form-control" id="audience" name="audience" placeholder="Who are you trying to reach?" maxlength="160" required>
+                      <div class="invalid-feedback">Describe the target audience.</div>
+                    </div>
+                    <div class="col-md-6">
+                      <label for="budget" class="form-label">Estimated budget (USD) *</label>
+                      <input class="form-control" type="number" id="budget" name="budget" min="0" step="1" inputmode="decimal" placeholder="e.g. 15000" required>
+                      <div class="invalid-feedback">Enter a budget amount of zero or more.</div>
+                    </div>
+                    <div class="col-12">
+                      <label for="channels" class="form-label">Proposed channels *</label>
+                      <input class="form-control" id="channels" name="channels" placeholder="e.g. Email, social media, paid search, website" maxlength="180" required>
+                      <div class="invalid-feedback">List at least one proposed channel.</div>
+                    </div>
+                    <div class="col-12">
+                      <label for="successMetric" class="form-label">How will success be measured? *</label>
+                      <input class="form-control" id="successMetric" name="successMetric" placeholder="e.g. 300 qualified leads, 20% event registrations, 10% lift in awareness" maxlength="220" required>
+                      <div class="invalid-feedback">Add at least one measurable success indicator.</div>
+                    </div>
+                    <div class="col-12">
+                      <label for="details" class="form-label">Campaign overview</label>
+                      <textarea class="form-control" id="details" name="details" maxlength="1200" placeholder="Describe the idea, key deliverables, dependencies, and any supporting context."></textarea>
+                    </div>
+                    <div class="col-12 d-flex flex-wrap align-items-center gap-3 mt-2">
+                      <button class="btn btn-brand rounded-pill px-4" type="submit">Submit request <span aria-hidden="true">&rarr;</span></button>
+                      <span class="form-required-note">* Required fields</span>
+                    </div>
+                  </div>
+                  <div id="formMessage" class="alert mt-4 mb-0 d-none" role="status" aria-live="polite"></div>
+                  <p class="form-note mt-3 mb-0">Client-side demo only: the request is saved to this browser's local storage when available. It is not transmitted to Marketing Operations or shared with other users or devices.</p>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW IN DRAFT 2: request status tracker, role-based approval actions, and activity history. -->
+    <section class="section-pad tracker-section" id="tracker">
+      <div class="container">
+        <div class="row align-items-end g-3 mb-4">
+          <div class="col-lg-7">
+            <div class="section-kicker">Campaign status tracker</div>
+            <h2 class="section-title">See where each request stands.</h2>
+          </div>
+          <div class="col-lg-5"><p class="section-lead mb-1">Filter requests, review the current handoff, and use the role selector to demonstrate the project review and supervisor approval steps.</p></div>
+        </div>
+
+        <!-- NEW IN DRAFT 3 — Feature 2: filterable Campaign Status Dashboard.
+             The table begins with sample campaigns and also receives new form submissions.
+             A single status filter helps employees and managers scan the work queue quickly. -->
+        <div class="dashboard-panel mb-4" aria-labelledby="dashboardHeading">
+          <div class="row align-items-end g-3 mb-3">
+            <div class="col-lg-8">
+              <div class="section-kicker">New in Draft 3</div>
+              <h3 class="h4 fw-bold mb-1" id="dashboardHeading">Campaign Status Dashboard</h3>
+              <p class="small text-secondary mb-0">Sample requests and newly submitted campaigns, summarized in one filterable view.</p>
+            </div>
+            <div class="col-lg-4">
+              <label for="dashboardStatusFilter" class="form-label">Filter campaigns by status</label>
+              <select id="dashboardStatusFilter" class="form-select">
+                <option value="All">All statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="Approved">Approved</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <span class="small text-secondary" id="dashboardResultCount" aria-live="polite">Showing sample campaigns</span>
+            <span class="small text-secondary">New submissions enter as Pending.</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <caption class="visually-hidden">Campaign requests with owner, budget, deadline, and current status.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Campaign name</th>
+                  <th scope="col">Owner</th>
+                  <th scope="col">Budget</th>
+                  <th scope="col">Deadline</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="dashboardTableBody"></tbody>
+            </table>
+          </div>
+          <div id="dashboardEmptyState" class="dashboard-empty d-none">No campaigns match this status. Choose another filter to see more requests.</div>
+        </div>
+
+        <div class="row g-3 mb-4" aria-label="Request status summary">
+          <div class="col-6 col-lg-3"><div class="metric-card"><strong id="metricTotal">0</strong><span>Total requests</span></div></div>
+          <div class="col-6 col-lg-3"><div class="metric-card"><strong id="metricReview">0</strong><span>In progress</span></div></div>
+          <div class="col-6 col-lg-3"><div class="metric-card"><strong id="metricApproved">0</strong><span>Approved</span></div></div>
+          <div class="col-6 col-lg-3"><div class="metric-card"><strong id="metricScheduled">0</strong><span>Scheduled</span></div></div>
+        </div>
+
+        <div class="tracker-toolbar mb-3">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+              <label for="actingRole" class="form-label">Demonstrate workflow as</label>
+              <select id="actingRole" class="form-select">
+                <option value="Requester">Requester</option>
+                <option value="Project Manager" selected>Project Manager</option>
+                <option value="Supervisor">Supervisor</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label for="trackerSearch" class="form-label">Find a request</label>
+              <input id="trackerSearch" class="form-control" type="search" placeholder="Request ID, campaign, or requester">
+            </div>
+            <div class="col-md-3">
+              <label for="statusFilter" class="form-label">Filter by status</label>
+              <select id="statusFilter" class="form-select">
+                <option value="All">All statuses</option>
+                <option>Submitted</option><option>Needs details</option><option>In review</option>
+                <option>Pending approval</option><option>Changes requested</option>
+                <option>Approved</option><option>Declined</option><option>Scheduled</option>
+              </select>
+            </div>
+            <div class="col-md-1 d-grid"><button class="btn btn-outline-brand" id="clearFilters" type="button" aria-label="Clear tracker filters" title="Clear filters">Reset</button></div>
+          </div>
+          <div class="small text-secondary mt-2" id="roleHint" aria-live="polite">Project managers can start a review, request missing details, or forward a complete request for approval.</div>
+        </div>
+
+        <div id="storageMessage" class="demo-notice mb-3 d-none" role="status"></div>
+        <div id="trackerList" aria-live="polite">
+          <div class="empty-state">
+            <div class="icon-tile mx-auto" aria-hidden="true">📋</div>
+            <h3 class="h5 fw-bold">No campaign requests yet</h3>
+            <p>Submit the first request above. It will appear here with a unique ID and an initial “Submitted” status.</p>
+            <a class="btn btn-brand rounded-pill mt-3" href="#request">Create a request</a>
+          </div>
+        </div>
+        <p class="small text-secondary mt-3 mb-0">Important: this is a browser-based process prototype, not a secure approval system. The role selector is for demonstration only and does not authenticate users. Data is local to this browser and is not shared across team members. Connect an approved database, identity provider, and notification service before operational use.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer: replace the sample contact email with your organization's shared inbox. -->
+  <footer class="footer" id="contact">
+    <div class="container">
+      <div class="row align-items-center gy-3">
+        <div class="col-md-6">
+          <a class="navbar-brand d-inline-flex align-items-center" href="#home"><span class="brand-mark" aria-hidden="true">C</span>Campaign Desk</a>
+          <p class="small text-secondary mb-0 mt-2">A clearer way to move marketing ideas forward.</p>
+        </div>
+        <div class="col-md-6 text-md-end">
+          <div class="small text-secondary mb-1">Questions about a campaign request?</div>
+          <a href="mailto:marketing@example.com">Email Marketing Operations</a>
+          <div class="small text-secondary mt-3">&copy; <span id="year"></span> Marketing Operations</div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bootstrap's bundle powers the collapsible mobile navigation. -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // -------------------------------------------------------------------------
+    // NEW IN DRAFT 2 — Feature 1: validated online campaign request intake.
+    // A standardized required-field brief improves completeness and reduces
+    // follow-up messages. Data is kept locally in this browser only.
+    // -------------------------------------------------------------------------
+    const STORAGE_KEY = 'campaignDeskRequestsV2';
+    const campaignForm = document.getElementById('campaignForm');
+    const formMessage = document.getElementById('formMessage');
+    const trackerList = document.getElementById('trackerList');
+    const actingRole = document.getElementById('actingRole');
+    const trackerSearch = document.getElementById('trackerSearch');
+    const statusFilter = document.getElementById('statusFilter');
+    const storageMessage = document.getElementById('storageMessage');
+    let storageAvailable = true;
+    let requests = loadRequests();
+
+
+    // NEW IN DRAFT 3 — dashboard seed data. These examples make the table useful
+    // on first load; real form submissions are added to the same dashboard list.
+    const DASHBOARD_STORAGE_KEY = 'campaignDeskDashboardV3';
+    const SAMPLE_CAMPAIGNS = [
+      { id: 'SAMPLE-101', campaign: 'Fall Product Launch', owner: 'Avery Chen', budget: '$24,000', deadline: '2026-11-20', status: 'In Progress' },
+      { id: 'SAMPLE-102', campaign: 'Customer Newsletter Refresh', owner: 'Morgan Patel', budget: '$7,500', deadline: '2026-11-12', status: 'Pending' },
+      { id: 'SAMPLE-103', campaign: 'Partner Webinar Series', owner: 'Jordan Lee', budget: '$5,200', deadline: '2026-11-15', status: 'Approved' },
+      { id: 'SAMPLE-104', campaign: 'Website Conversion Campaign', owner: 'Casey Brooks', budget: '$16,000', deadline: '2026-10-22', status: 'Completed' }
+    ];
+    const dashboardStatusFilter = document.getElementById('dashboardStatusFilter');
+    const dashboardTableBody = document.getElementById('dashboardTableBody');
+    const dashboardResultCount = document.getElementById('dashboardResultCount');
+    const dashboardEmptyState = document.getElementById('dashboardEmptyState');
+
+    function loadDashboardRows() {
+      try {
+        const raw = localStorage.getItem(DASHBOARD_STORAGE_KEY);
+        if (raw === null) {
+          const seeded = SAMPLE_CAMPAIGNS.map(row => ({ ...row }));
+          localStorage.setItem(DASHBOARD_STORAGE_KEY, JSON.stringify(seeded));
+          return seeded;
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : SAMPLE_CAMPAIGNS.map(row => ({ ...row }));
+      } catch (error) {
+        storageAvailable = false;
+        return SAMPLE_CAMPAIGNS.map(row => ({ ...row }));
+      }
+    }
+
+    let dashboardRows = loadDashboardRows();
+
+    function saveDashboardRows() {
+      try {
+        localStorage.setItem(DASHBOARD_STORAGE_KEY, JSON.stringify(dashboardRows));
+        return true;
+      } catch (error) {
+        storageAvailable = false;
+        storageMessage.textContent = 'Browser storage is unavailable. Dashboard updates will remain visible only until this page is closed or refreshed.';
+        storageMessage.classList.remove('d-none');
+        return false;
+      }
+    }
+
+    function dashboardStatusClass(status) {
+      return `dashboard-status ${String(status).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+    }
+
+    // Render only the rows matching the selected status. All cell values are
+    // escaped before insertion because campaign data comes from user input.
+    function renderDashboard() {
+      const selected = dashboardStatusFilter.value;
+      const visibleRows = dashboardRows.filter(row => selected === 'All' || row.status === selected);
+      dashboardResultCount.textContent = `Showing ${visibleRows.length} of ${dashboardRows.length} campaigns`;
+      dashboardTableBody.innerHTML = visibleRows.map(row => `
+        <tr>
+          <td><span class="dashboard-campaign-name">${escapeHTML(row.campaign)}</span><span class="dashboard-id">${escapeHTML(row.id)}</span></td>
+          <td>${escapeHTML(row.owner)}</td>
+          <td>${escapeHTML(row.budget)}</td>
+          <td>${escapeHTML(formatDate(row.deadline))}</td>
+          <td><span class="${dashboardStatusClass(row.status)}">${escapeHTML(row.status)}</span></td>
+        </tr>
+      `).join('');
+      dashboardEmptyState.classList.toggle('d-none', visibleRows.length !== 0);
+    }
+
+    function todayLocalISO() {
+      const now = new Date();
+      const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+      return local.toISOString().slice(0, 10);
+    }
+
+    // Prevent past launch dates and give the date control a sensible default boundary.
+    document.getElementById('launchDate').min = todayLocalISO();
+
+    function loadRequests() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (error) {
+        storageAvailable = false;
+        return [];
+      }
+    }
+
+    function saveRequests() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(requests));
+        storageAvailable = true;
+        storageMessage.classList.add('d-none');
+      } catch (error) {
+        storageAvailable = false;
+        storageMessage.textContent = 'Browser storage is unavailable. Requests and status changes will remain visible only until this page is closed or refreshed.';
+        storageMessage.classList.remove('d-none');
+      }
+    }
+
+    function makeRequestId() {
+      let id;
+      const year = new Date().getFullYear();
+      do {
+        const suffix = Math.random().toString(36).slice(2, 6).toUpperCase().padEnd(4, '0');
+        id = `MK-${year}-${suffix}`;
+      } while (requests.some(request => request.id === id));
+      return id;
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/[&<>'"]/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+      }[character]));
+    }
+
+    function formatDate(value, includeTime = false) {
+      if (!value) return 'Not provided';
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return String(value);
+      const options = includeTime
+        ? { dateStyle: 'medium', timeStyle: 'short' }
+        : { year: 'numeric', month: 'short', day: 'numeric' };
+      return date.toLocaleString([], options);
+    }
+
+    function addHistoryEntry(request, status, actor, note) {
+      const now = new Date().toISOString();
+      request.status = status;
+      request.updatedAt = now;
+      request.history = Array.isArray(request.history) ? request.history : [];
+      request.history.unshift({ status, actor, note: note || '', at: now });
+    }
+
+    campaignForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      campaignForm.classList.add('was-validated');
+
+      const launchDate = document.getElementById('launchDate');
+      launchDate.setCustomValidity(launchDate.value && launchDate.value < todayLocalISO() ? 'Choose today or a future date.' : '');
+
+      if (!campaignForm.checkValidity()) {
+        formMessage.className = 'alert alert-danger mt-4 mb-0';
+        formMessage.textContent = 'Please complete the highlighted required fields before submitting your request.';
+        formMessage.classList.remove('d-none');
+        campaignForm.reportValidity();
+        return;
+      }
+
+      const formData = new FormData(campaignForm);
+      const request = {
+        id: makeRequestId(),
+        requester: String(formData.get('requester')).trim(),
+        requesterEmail: String(formData.get('requesterEmail')).trim(),
+        team: String(formData.get('team')).trim(),
+        campaign: String(formData.get('campaign')).trim(),
+        objective: String(formData.get('objective')).trim(),
+        launchDate: String(formData.get('launchDate')),
+        audience: String(formData.get('audience')).trim(),
+        budget: new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(Number(formData.get('budget'))),
+        channels: String(formData.get('channels')).trim(),
+        successMetric: String(formData.get('successMetric')).trim(),
+        details: String(formData.get('details') || '').trim(),
+        status: 'Submitted',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        history: [{
+          status: 'Submitted', actor: 'Requester', note: 'Campaign request submitted.', at: new Date().toISOString()
+        }]
+      };
+
+      requests.unshift(request);
+      saveRequests();
+
+      // NEW IN DRAFT 3 — add each valid submission to the dashboard as Pending.
+      // The owner is the requester; the requested launch date is the dashboard deadline.
+      dashboardRows.unshift({
+        id: request.id,
+        campaign: request.campaign,
+        owner: request.requester,
+        budget: request.budget,
+        deadline: request.launchDate,
+        status: 'Pending'
+      });
+      saveDashboardRows();
+      dashboardStatusFilter.value = 'All';
+      renderDashboard();
+      renderTracker();
+      campaignForm.reset();
+      campaignForm.classList.remove('was-validated');
+      launchDate.min = todayLocalISO();
+      formMessage.className = 'alert alert-success mt-4 mb-0';
+      formMessage.textContent = `Success! Your campaign request ${request.id} was submitted. It has been added to the Campaign Status Dashboard with a Pending status and to the approval workflow below. ${storageAvailable ? 'This prototype saves it in this browser only.' : 'It is currently held in this page session only.'}`;
+      formMessage.classList.remove('d-none');
+      document.getElementById('trackerSearch').value = request.id;
+      document.getElementById('statusFilter').value = 'All';
+      document.getElementById('tracker').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    // -------------------------------------------------------------------------
+    // NEW IN DRAFT 2 — Feature 2: status tracker and approval workflow.
+    // Role-specific actions clarify ownership and create a visible history of
+    // each handoff. The role selector is a prototype control, not authentication.
+    // -------------------------------------------------------------------------
+    const workflowStages = ['Submitted', 'In review', 'Pending approval', 'Approved', 'Scheduled'];
+    const roleDescriptions = {
+      'Requester': 'Requesters can resubmit information after a project manager or supervisor asks for changes.',
+      'Project Manager': 'Project managers can start a review, request missing details, or forward a complete request for approval.',
+      'Supervisor': 'Supervisors can approve, request changes, or decline requests that are pending approval.'
+    };
+
+    function stageIndex(status) {
+      const positions = {
+        'Submitted': 0, 'Needs details': 1, 'In review': 1,
+        'Pending approval': 2, 'Changes requested': 2,
+        'Approved': 3, 'Declined': 2, 'Scheduled': 4
+      };
+      return positions[status] ?? 0;
+    }
+
+    function statusClass(status) {
+      return `status-${status.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+    }
+
+    function getActions(request, role) {
+      if (role === 'Project Manager') {
+        if (request.status === 'Submitted') return [
+          { label: 'Start review', next: 'In review', note: 'Project manager started the feasibility review.' },
+          { label: 'Request details', next: 'Needs details', requireNote: true, note: 'Additional information requested.' }
+        ];
+        if (request.status === 'In review') return [
+          { label: 'Send for approval', next: 'Pending approval', note: 'Project review complete; sent to supervisor.' },
+          { label: 'Request details', next: 'Needs details', requireNote: true, note: 'Additional information requested.' }
+        ];
+        if (request.status === 'Approved') return [
+          { label: 'Mark scheduled', next: 'Scheduled', note: 'Campaign owner and launch plan confirmed.' }
+        ];
+      }
+      if (role === 'Requester') {
+        if (request.status === 'Needs details' || request.status === 'Changes requested') return [
+          { label: 'Resubmit for review', next: 'In review', requireNote: true, note: 'Requester submitted the requested updates.' }
+        ];
+      }
+      if (role === 'Supervisor' && request.status === 'Pending approval') {
+        return [
+          { label: 'Approve', next: 'Approved', style: 'success', note: 'Supervisor approved the campaign request.' },
+          { label: 'Request changes', next: 'Changes requested', requireNote: true, note: 'Supervisor requested revisions.' },
+          { label: 'Decline', next: 'Declined', requireNote: true, style: 'danger', note: 'Supervisor declined the campaign request.' }
+        ];
+      }
+      return [];
+    }
+
+    function renderProgress(status) {
+      const current = stageIndex(status);
+      return `<div class="progress-track" aria-label="Workflow progress">${workflowStages.map((stage, index) => {
+        let state = '';
+        if (index < current || status === 'Scheduled') state = 'is-complete';
+        if (index === current && status !== 'Scheduled' && status !== 'Declined') state = 'is-current';
+        if (status === 'Declined' && index === current) state = 'is-current';
+        return `<div class="progress-step ${state}"><span class="progress-dot" aria-hidden="true"></span><span>${escapeHTML(stage)}</span></div>`;
+      }).join('')}</div>`;
+    }
+
+    function renderHistory(history) {
+      if (!Array.isArray(history) || history.length === 0) return '<p class="small text-secondary mb-0">No activity recorded.</p>';
+      return `<ol class="history-list">${history.map(entry => `
+        <li><strong>${escapeHTML(entry.status)}</strong> · ${escapeHTML(entry.actor)} · ${escapeHTML(formatDate(entry.at, true))}${entry.note ? `<br>${escapeHTML(entry.note)}` : ''}</li>
+      `).join('')}</ol>`;
+    }
+
+    function renderRecord(request) {
+      const role = actingRole.value;
+      const actions = getActions(request, role);
+      const actionButtons = actions.map(action => {
+        const style = action.style === 'success' ? 'btn-success' : action.style === 'danger' ? 'btn-outline-danger' : 'btn-brand';
+        return `<button type="button" class="btn ${style} btn-sm rounded-pill" data-request-id="${escapeHTML(request.id)}" data-next-status="${escapeHTML(action.next)}" data-note-required="${Boolean(action.requireNote)}" data-default-note="${escapeHTML(action.note)}">${escapeHTML(action.label)}</button>`;
+      }).join(' ');
+      const noteField = actions.some(action => action.requireNote)
+        ? `<div class="col-12"><label class="form-label mb-1" for="note-${escapeHTML(request.id)}">Review note <span class="text-secondary fw-normal">(required for requests or declines)</span></label><textarea class="form-control" rows="2" maxlength="500" data-request-note="${escapeHTML(request.id)}" id="note-${escapeHTML(request.id)}" placeholder="Explain what is needed or why a decision was made."></textarea></div>`
+        : '';
+      const actionArea = actions.length
+        ? `<div class="record-actions"><div class="fw-bold small mb-2">Available actions for ${escapeHTML(role)}</div><div class="row g-2 align-items-end">${noteField ? noteField : ''}<div class="col-12 d-flex flex-wrap gap-2">${actionButtons}</div></div></div>`
+        : `<div class="record-actions"><span class="small text-secondary">No action is available for ${escapeHTML(role)} at this stage. Change the workflow role above to view the next handoff.</span></div>`;
+
+      return `
+        <article class="request-record" aria-labelledby="title-${escapeHTML(request.id)}">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+            <div>
+              <div class="record-id">${escapeHTML(request.id)}</div>
+              <h3 class="h5 fw-bold mt-1 mb-1" id="title-${escapeHTML(request.id)}">${escapeHTML(request.campaign)}</h3>
+              <div class="record-meta">Submitted by ${escapeHTML(request.requester)} · ${escapeHTML(request.team)}</div>
+            </div>
+            <span class="record-status ${statusClass(request.status)}">${escapeHTML(request.status)}</span>
+          </div>
+          ${renderProgress(request.status)}
+          <div class="row g-2 record-meta">
+            <div class="col-sm-6"><strong class="text-dark">Objective:</strong> ${escapeHTML(request.objective)}</div>
+            <div class="col-sm-6"><strong class="text-dark">Target launch:</strong> ${escapeHTML(formatDate(request.launchDate))}</div>
+            <div class="col-sm-6"><strong class="text-dark">Budget:</strong> ${escapeHTML(request.budget)}</div>
+            <div class="col-sm-6"><strong class="text-dark">Last updated:</strong> ${escapeHTML(formatDate(request.updatedAt, true))}</div>
+          </div>
+          <details class="mt-3">
+            <summary class="small fw-bold" style="color:var(--brand);cursor:pointer">View campaign brief &amp; activity history</summary>
+            <div class="row g-2 mt-2 small">
+              <div class="col-md-6"><strong>Requester email:</strong> ${escapeHTML(request.requesterEmail)}</div>
+              <div class="col-md-6"><strong>Audience:</strong> ${escapeHTML(request.audience)}</div>
+              <div class="col-md-6"><strong>Channels:</strong> ${escapeHTML(request.channels)}</div>
+              <div class="col-md-6"><strong>Success measure:</strong> ${escapeHTML(request.successMetric)}</div>
+              ${request.details ? `<div class="col-12"><strong>Overview:</strong> ${escapeHTML(request.details)}</div>` : ''}
+            </div>
+            <div class="border-top mt-3 pt-2"><div class="small fw-bold">Activity history</div>${renderHistory(request.history)}</div>
+          </details>
+          ${actionArea}
+        </article>`;
+    }
+
+    function renderTracker() {
+      const total = requests.length;
+      const active = requests.filter(request => !['Approved', 'Declined', 'Scheduled'].includes(request.status)).length;
+      const approved = requests.filter(request => request.status === 'Approved').length;
+      const scheduled = requests.filter(request => request.status === 'Scheduled').length;
+      document.getElementById('metricTotal').textContent = total;
+      document.getElementById('metricReview').textContent = active;
+      document.getElementById('metricApproved').textContent = approved;
+      document.getElementById('metricScheduled').textContent = scheduled;
+      document.getElementById('roleHint').textContent = roleDescriptions[actingRole.value];
+
+      const term = trackerSearch.value.trim().toLowerCase();
+      const selectedStatus = statusFilter.value;
+      const filtered = requests
+        .filter(request => selectedStatus === 'All' || request.status === selectedStatus)
+        .filter(request => !term || [request.id, request.campaign, request.requester, request.team].some(value => String(value || '').toLowerCase().includes(term)))
+        .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+
+      if (filtered.length === 0) {
+        const isFiltering = total > 0 && (term || selectedStatus !== 'All');
+        trackerList.innerHTML = `<div class="empty-state"><div class="icon-tile mx-auto" aria-hidden="true">${isFiltering ? '🔎' : '📋'}</div><h3 class="h5 fw-bold">${isFiltering ? 'No matching requests' : 'No campaign requests yet'}</h3><p>${isFiltering ? 'Try a different request ID, campaign name, requester, or status filter.' : 'Submit the first request above. It will appear here with a unique ID and an initial “Submitted” status.'}</p>${isFiltering ? '<button class="btn btn-outline-brand rounded-pill mt-3" type="button" id="emptyReset">Clear filters</button>' : '<a class="btn btn-brand rounded-pill mt-3" href="#request">Create a request</a>'}</div>`;
+        const emptyReset = document.getElementById('emptyReset');
+        if (emptyReset) emptyReset.addEventListener('click', resetFilters);
+      } else {
+        trackerList.innerHTML = filtered.map(renderRecord).join('');
+      }
+    }
+
+    function resetFilters() {
+      trackerSearch.value = '';
+      statusFilter.value = 'All';
+      renderTracker();
+    }
+
+    // Event delegation keeps status actions working after each tracker refresh.
+    trackerList.addEventListener('click', function (event) {
+      const button = event.target.closest('[data-next-status]');
+      if (!button) return;
+      const request = requests.find(item => item.id === button.dataset.requestId);
+      if (!request) return;
+
+      const required = button.dataset.noteRequired === 'true';
+      const noteField = trackerList.querySelector(`[data-request-note="${CSS.escape(request.id)}"]`);
+      const enteredNote = noteField ? noteField.value.trim() : '';
+      if (required && enteredNote.length < 5) {
+        if (noteField) {
+          noteField.classList.add('is-invalid');
+          noteField.setAttribute('aria-invalid', 'true');
+          noteField.focus();
+        }
+        return;
+      }
+
+      const nextStatus = button.dataset.nextStatus;
+      const actionDefault = button.dataset.defaultNote || '';
+      const note = enteredNote || actionDefault;
+      addHistoryEntry(request, nextStatus, actingRole.value, note);
+      saveRequests();
+      renderTracker();
+    });
+
+    trackerList.addEventListener('input', function (event) {
+      if (event.target.matches('[data-request-note]')) {
+        event.target.classList.remove('is-invalid');
+        event.target.removeAttribute('aria-invalid');
+      }
+    });
+
+    actingRole.addEventListener('change', renderTracker);
+    trackerSearch.addEventListener('input', renderTracker);
+    statusFilter.addEventListener('change', renderTracker);
+    document.getElementById('clearFilters').addEventListener('click', resetFilters);
+    dashboardStatusFilter.addEventListener('change', renderDashboard);
+
+    // Keep the footer year current without requiring manual edits each January.
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Initial view: load any requests previously created in this browser.
+    if (!storageAvailable) {
+      storageMessage.textContent = 'Browser storage could not be read. New requests will be available only during this page session.';
+      storageMessage.classList.remove('d-none');
+    }
+    renderDashboard();
+    renderTracker();
+  </script>
+</body>
+</html>

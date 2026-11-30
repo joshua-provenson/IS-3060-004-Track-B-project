@@ -1,0 +1,282 @@
+ChatGPT prompt log - Lab 7 (Campaign Desk)
+
+
+You are a web development assistant. Create a simple, responsive, single-page website using HTML, CSS, Bootstrap, and only client-side JavaScript.
+
+Organization or business area: Marketing
+
+Business process: The webpage will support the marketing campaign request and approval process.
+
+Process users: Marketing employees, project managers, and supervisors use this process to submit, review, and approve marketing campaign requests.
+
+Current process problem: Campaign requests are often handled through emails and spreadsheets, which can lead to lost information, delays, and poor communication between team members
+
+The webpage should represent the current or basic version of this process.
+
+Include:
+
+1. A navigation bar with Home, About, and Contact links
+
+2. A hero section explaining the organization and process
+
+3. An “About the Process” section explaining who uses the process and why
+
+4. A “Process Updates” or “Current Information” section
+
+5. A footer with contact or social media links
+
+6. A responsive Bootstrap layout
+
+Use realistic content related to my chosen process. Add comments in the code to explain the main sections.
+
+Provide the complete code in one file that I can save as index_v1.html.
+
+Worked for 1m 2s
+
+Created and validated
+
+Your responsive, single-page marketing campaign website is ready.
+
+Download index_v1.html
+
+Included features
+
+- Responsive Bootstrap navigation with Home, About, and Contact.
+
+- Hero section introducing the Campaign Desk process.
+
+- About section describing marketing employees, project managers, and supervisors.
+
+- Four-step campaign request and approval workflow.
+
+- Process Updates section with request guidelines and status definitions.
+
+- Campaign request form with client-side validation.
+
+- Footer with contact information.
+
+- HTML, CSS, and JavaScript comments explaining the main sections.
+
+How to use it
+
+1. Download index_v1.html.
+
+2. Open the file in Visual Studio Code or another code editor.
+
+3. Open it in your web browser to view the website.
+
+Note: The request form is a front-end demonstration. It validates submissions in the browser but does not save or send information to a database.
+
+The website uses Bootstrap through a CDN, so an internet connection is needed for Bootstrap styling and navigation functionality.
+
+index_v1.htmlHTML
+
+Using my previous webpage as the starting point, improve the business process and webpage functionality.
+
+The process is: process quality and efficiency
+
+Implement these two process improvements:
+
+1. Add an online marketing campaign request form with required fields and form validation
+
+2. Add a campaign status tracker and approval workflow display
+
+The improvements must make the process more efficient, effective, integrated, or easier to use.
+
+Requirements:
+
+1. Keep the site responsive using Bootstrap.
+
+2. Add working client-side functionality using HTML, CSS, and JavaScript only.
+
+3. Clearly label or comment the new features in the code.
+
+4. Explain how each new feature improves the business process.
+
+5. Do not remove the core information from Draft 1.
+
+Provide the complete revised code in one file that I can save as index_v2.html.
+
+Worked for 2m 46s
+
+Draft 2 complete
+
+Your revised website is ready.
+
+index_v2.html
+
+Ready
+
+Download the complete revised HTML file
+
+The two process improvements
+
+1. Online marketing campaign request form
+
+- Required fields for requester, email, team, campaign name, objective, launch date, audience, budget, channels, and success metrics.
+
+- HTML and JavaScript form validation.
+
+- Automatically generates a unique campaign request ID.
+
+- Saves requests in browser local storage.
+
+Business benefit: Reduces incomplete submissions, repeated emails, and missing campaign information.
+
+2. Campaign status tracker and approval workflow
+
+- Tracks each submitted campaign.
+
+- Displays the current approval stage.
+
+- Includes requester, project manager, and supervisor roles.
+
+- Supports starting reviews, requesting changes, approving, declining, and scheduling.
+
+- Records status changes in an activity history.
+
+- Includes search and status filters.
+
+Business benefit: Improves accountability, communication, transparency, and turnaround time.
+
+Additional details
+
+The revised website:
+
+- Preserves Draft 1's core information and sections.
+
+- Uses responsive Bootstrap 5 styling.
+
+- Includes comments identifying the new features.
+
+- Uses client-side HTML, CSS, and JavaScript.
+
+- Passed HTML structure and JavaScript syntax checks.
+
+Important: This is a functional prototype. Data is stored locally in the browser, not shared between employees. The role selector demonstrates the approval process but does not provide user authentication. A shared database and authentication system would be needed for actual organizational deployment.
+
+index_v2.htmlHTML
+
+Ad
+
+Ad options
+
+Learn more
+
+Using my previous webpage as the starting point, improve the business process and webpage functionality.
+
+Implement these two process improvements:
+
+1. Interactive Campaign Request Form with Validation and Success Message
+
+Require users to enter campaign name, department, target audience, budget, requested launch date, and campaign objective.
+
+Validate that all required fields are completed before submission.
+
+Display a success confirmation message when the form is submitted correctly.
+
+This improves process quality by reducing incomplete requests, ensuring standardized information, and minimizing delays caused by missing details.
+
+2. Filterable Campaign Status Dashboard
+
+Display sample campaign requests in a table with columns for campaign name, owner, budget, deadline, and status.
+
+Allow users to filter campaigns by status (Pending, Approved, In Progress, Completed).
+
+This improves process quality by increasing transparency, reducing unnecessary follow-up emails, and helping managers track work more efficiently.
+
+The improvements must make the process more efficient, effective, integrated, or easier to use.
+
+Requirements:
+
+1. Keep the site responsive using Bootstrap.
+
+2. Add working client-side functionality using HTML, CSS, and JavaScript only.
+
+3. Clearly label or comment the new features in the code.
+
+4. Explain how each new feature improves the business process.
+
+5. Do not remove the core information from Draft 1 or 2.
+
+Provide the complete revised code in one file that I can save as index_v3.html.
+
+Worked for 2m 17s
+
+Draft 3 complete
+
+Your revised website is ready.
+
+index_v3.html
+
+Complete HTML, CSS, Bootstrap, and JavaScript website
+
+Ready
+
+Download index_v3.html
+
+Improvement 1: Interactive Campaign Request Form
+
+The form now requires:
+
+- Campaign name
+
+- Department
+
+- Target audience
+
+- Budget
+
+- Requested launch date
+
+- Campaign objective
+
+It also includes input validation and a success confirmation message.
+
+Business process benefit: Reduces incomplete requests, standardizes campaign information, and minimizes delays caused by missing details. Submitted requests automatically appear in the dashboard with Pending status.
+
+Improvement 2: Filterable Campaign Status Dashboard
+
+The dashboard includes a sample campaign table with:
+
+Campaign name	Owner	Budget	Deadline	Status
+
+Users can filter campaigns by:
+
+- Pending
+
+- Approved
+
+- In Progress
+
+- Completed
+
+Business process benefit: Improves transparency, reduces unnecessary follow-up emails, and helps managers monitor campaign progress.
+
+Other features preserved from Draft 1 and 2
+
+- Responsive Bootstrap navigation.
+
+- Hero and About the Process sections.
+
+- Four-step campaign approval process.
+
+- Process Updates section.
+
+- Detailed approval workflow with role-based actions.
+
+- Campaign activity history.
+
+- Contact information and footer.
+
+How to run it
+
+1. Download index_v3.html.
+
+2. Open it in Visual Studio Code.
+
+3. Open the file in Chrome or Edge.
+
+Note: This version uses client-side JavaScript and browser local storage. It is a functional demonstration, not a shared database system. Campaign data is not automatically synchronized between employees.
+
+The revised file retains the original business process information while adding both requested improvements.

@@ -12,7 +12,6 @@ WOC customers contact support by phone, email, web form, and Instagram DM, but t
 | File | Description |
 |---|---|
 | `Part2_WOC_Dashboard.twbx` | Tableau workbook: "WOC Customer Support — Volume, Speed, and Consistency" |
-| Dashboard link | [Tableau Public link here] |
 | Consulting memo | Summary below |
 
 **Worksheets in the dashboard:**

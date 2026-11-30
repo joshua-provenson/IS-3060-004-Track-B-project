@@ -1,38 +1,40 @@
-# IS-3060-004: Track B – AI & Analytics
+# IS-3060-004: Track B (AI & Analytics): Wasatch Outfitters Collective
 
-**Client:** Wasatch Outfitters Collective (WOC)
-**Team:** The Avalanches – Brady Blum, Cannon Collinson, Joshua Provenson
-**Course:** IS 3060, Section 004 | Fall 2026
+**Team:** The Avalanches (Joshua Provenson, Brady Blum, Cannon Collinson)
+**Course:** IS-3060-004, Information Systems
 
-## Project Track Summary
+## Project track
+We worked on **Track B: AI & Analytics**. In this track we act as information systems consultants for Wasatch Outfitters Collective (WOC). We use business intelligence, customer data, and responsible AI to improve decision making, customer support, and the customer experience.
 
-Track B (AI & Analytics) has our team acting as an Information Systems consulting team for WOC. Over the semester we analyzed customer support data, built business intelligence dashboards, designed and prototyped AI-assisted support tools, evaluated cloud hosting and AI investment options, and developed a plan for responsible implementation. Our work focuses on improving decision making, customer support, and the customer experience while keeping appropriate human oversight in place.
+## WOC problem statement
+WOC customers contact the company by phone, email, web form, and Instagram DM, and these four channels run separately with no central CRM. As a result, customers get inconsistent answers, staff repeat the same routine questions, managers cannot see support trends, and customer data is scattered.
 
-## WOC Problem Statement
+In our analysis of 800 tickets (Jan–Jun 2026), Email and Instagram DM make up 60% of tickets and average about 24 hours to resolve, compared with about 2 hours for Phone and Web Form. Three topics (Rental Availability, Class Registration, Gear Recommendation) account for 77% of tickets.
 
-As WOC has grown, customer support has become harder to manage. Customers contact WOC by phone, email, web form, and Instagram DM, but these channels operate independently with no centralized CRM. As a result:
+## Our recommendation
+Recommend a phased, human-supervised AI support assistant for WOC's top three topics, running on a single managed CRM, with a dashboard to track results.
 
-- Customers receive inconsistent answers.
-- Employees repeatedly answer the same routine questions.
-- Managers have limited visibility into customer trends and support performance.
-- Valuable customer data is scattered across channels.
+## Repository contents
 
-**Consulting question:** How should WOC use business intelligence, customer data, and responsible AI to improve decision making, customer support, and the overall customer experience?
-
-Leadership wants AI to *assist* support staff, not replace them, so employees can spend more time on personalized, high-value outdoor expertise.
-
-## Key Finding
-
-Our analysis of 800 support tickets (January–June 2026) found that WOC's two busiest channels are also its slowest. Email and Instagram DM carry about 60% of tickets and average roughly 24 hours to resolve, while Phone and Web Form resolve in about 2 hours. Three topics (Rental Availability, Class Registration, Gear Recommendation) make up about 77% of demand. This anchors our recommendation: a narrowly scoped AI assistant for those topics, with human oversight and escalation.
-
-## Repository Structure and Artifacts
-
-| Folder | Lab | Artifact Description |
+| Folder | Lab | What it contains |
 |---|---|---|
-| [Milestone-1](./Milestone-1) | Lab 2 – Tableau Data Visualization | Tableau dashboard and consulting memo analyzing WOC's support tickets by channel, topic, and resolution time, with the key finding above. |
-| [Milestone-2](./Milestone-2) | Lab 6 – Gemini in Chrome Business Collaboration | Team report using Gemini to research, analyze, and verify a business recommendation, with an AI validation table and reflections on where AI needed human correction. Applied to a practice scenario. |
-| [Milestone-3](./Milestone-3) | Lab 8 – AI Social Media Assistant | Prototype AI assistant built in a ChatGPT Project, with structured inputs, a knowledge base, responsible-use guardrails, four test scenarios, and a documented failure and fix. Applied to a practice organization. |
-| [Milestone-4](./Milestone-4) | Lab 5 – Google Cloud Compute Engine | Hands-on deployment of virtual machines in Google Cloud, with a business evaluation of cloud cost, scalability, and tradeoffs. |
-| [Milestone-5](./Milestone-5) | Lab 10 – AI Opportunity Evaluation | Executive proposal for an AI image-classification project, with a Teachable Machine prototype, KPIs, staffing and outsourcing analysis, cost estimate, and governance review. Applied to a practice company. |
+| `Milestone-1` | Lab 2, Tableau | Tableau dashboard and consulting memo analyzing ticket volume, resolution time, and topics by channel. This is the evidence base for the project. |
+| `Lab-3-Thunkable` | Lab 3, Thunkable | A WOC self-service FAQ mobile app prototype (Rental Info, Class Info, Late Fees, Contact Us, and a "Still need help?" escalation to staff), with screenshots and a reflection. It uses sample content and does not include AI. |
+| `Milestone-2` | Lab 6, Gemini | AI-assisted analysis of the current support process and a recommended AI-enabled support strategy. |
+| `Lab-7-Campaign-Desk` | Lab 7, ChatGPT web build | A web page built through three AI-prompted iterations (`index_v1`–`v3`), with the full prompt log, screenshots, and reflection. It shows our AI-assisted build method. |
+| `Milestone-3` | Lab 8, Custom GPT | Design and testing of a custom AI assistant, including its knowledge base, test scenarios, a failure case, and review and escalation rules. |
+| `Milestone-4` | Lab 5, Google Cloud | Evaluation of cloud hosting for a CRM based on cost, scalability, reliability, and security. |
+| `Milestone-5` | Lab 10, AI strategy | An executive proposal on pilot-first adoption, build versus buy, and privacy and vendor risk. |
 
-Each milestone folder has its own README with details, links, and team reflections.
+Each folder has its own README that describes the artifacts and what they show.
+
+## How the work fits together
+- **Diagnose:** the Tableau dashboard (Lab 2) shows where support is slow and which topics dominate.
+- **Design:** the process analysis (Lab 6) and platform evaluation (Lab 5) shape a single managed CRM.
+- **Build and test:** the FAQ app (Lab 3) and the AI-assisted web build (Lab 7) show prototyping; the custom assistant (Lab 8) tests AI behavior and its limits.
+- **Govern and roll out:** the AI proposal (Lab 10) supports a pilot-first, human-supervised rollout.
+
+## Notes
+- Labs 6, 7, 8, and 10 used practice cases from other companies. We treat them as evidence of method, not of WOC data. WOC findings come from the Milestone 1 dataset.
+- The Track B guide lists a sixth milestone (Lab 11) that was never assigned, so it is not included.
+- Dashboard limits: customer satisfaction is flat (about 3.0), 30% of tickets have no score, and there is no staffing data.
